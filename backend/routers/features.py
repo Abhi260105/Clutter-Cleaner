@@ -125,7 +125,19 @@ def safe_quarantine(file: ScannedFile, scan: Scan, db: Session, reason="manual")
         raise HTTPException(400, "File is outside the scanned folder")
     if not source.is_file():
         raise HTTPException(400, "File no longer exists")
-    quarantine_dir = roots[0] / ".smart-clutter-quarantine"
+    if not roots:
+        raise HTTPException(400, "The scan has no trusted root folder; run a new scan first")
+    root = None
+    for candidate in roots:
+        try:
+            if os.path.commonpath([str(candidate), str(source)]) == str(candidate):
+                root = candidate
+                break
+        except ValueError:
+            continue
+    if root is None:
+        raise HTTPException(400, "File is outside the scanned folder")
+    quarantine_dir = root / ".smart-clutter-quarantine"
     quarantine_dir.mkdir(exist_ok=True)
     target = quarantine_dir / f"{datetime.now().strftime('%Y%m%d%H%M%S%f')}_{source.name}"
     size = source.stat().st_size
