@@ -108,6 +108,21 @@ export default function FeaturePage({ featurePath }) {
     }
   }
 
+  async function handleRecycle(file) {
+    if (!file?.id) return;
+    const confirmed = window.confirm(`Move this file to the Windows Recycle Bin?\n\n${file.path}`);
+    if (!confirmed) return;
+    setActingId(file.id);
+    setError(''); setNotice('');
+    try {
+      await api.recycleBin(file.id);
+      setResults((current) => current.filter((item) => item.id !== file.id));
+      setNotice('File moved to the Windows Recycle Bin.');
+    } catch (err) {
+      setError(errorMessage(err, 'Unable to move this file to the Recycle Bin.'));
+    } finally { setActingId(null); }
+  }
+
   async function handleQuarantine(file) {
     if (!file?.id) return;
     const confirmed = window.confirm(`Move this file to ClutterCleaner quarantine?\n\n${file.path}`);
@@ -208,7 +223,7 @@ export default function FeaturePage({ featurePath }) {
                     <td className="max-w-lg p-3"><p className="truncate font-medium">{file.name || 'Unknown file'}</p><p className="break-all text-xs text-slate-500">{file.path || 'Path unavailable'}</p></td>
                     <td className="whitespace-nowrap p-3">{formatBytes(file.size)}</td>
                     <td className="whitespace-nowrap p-3 text-slate-500">{file.modified_at ? new Date(file.modified_at).toLocaleDateString() : '—'}</td>
-                    <td className="p-3"><button type="button" onClick={() => handleQuarantine(file)} disabled={!file.id || actingId === file.id} className="inline-flex items-center gap-1 rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-400/30 dark:text-amber-300"><ShieldCheck size={14} />{actingId === file.id ? 'Moving…' : 'Quarantine'}</button></td>
+                    <td className="p-3"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => handleQuarantine(file)} disabled={!file.id || actingId === file.id} className="inline-flex items-center gap-1 rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-400/30 dark:text-amber-300"><ShieldCheck size={14} />Quarantine</button><button type="button" onClick={() => handleRecycle(file)} disabled={!file.id || actingId === file.id} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-400/30 dark:text-red-300">Recycle Bin</button></div></td>
                   </tr>
                 ))}
               </tbody>

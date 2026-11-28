@@ -127,6 +127,11 @@ export const api = {
   analyzeDuplicates: () =>
     request('/api/features/duplicates/analyze', { method: 'POST' }),
   getDuplicates: () => request('/api/features/duplicates'),
+  recycleBin: (file_id) =>
+    request('/api/features/recycle-bin', {
+      method: 'POST',
+      body: JSON.stringify({ file_id, confirm: true }),
+    }),
   quarantineFile: (file_id, reason = 'manual') =>
     request('/api/features/quarantine', {
       method: 'POST',

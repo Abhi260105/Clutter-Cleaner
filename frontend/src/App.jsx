@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Scanner from './pages/Scanner.jsx';
 import FeaturePage from './pages/FeaturePage.jsx';
 import ModulePlaceholder from './pages/ModulePlaceholder.jsx';
+import Quarantine from './pages/Quarantine.jsx';
 import { ALL_ITEMS } from './navigation.js';
 
 // Only these routes have feature-discovery APIs in the current backend.
@@ -19,6 +20,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="scanner" element={<Scanner />} />
+        <Route path="quarantine" element={<Quarantine />} />
         {FEATURE_ITEMS.map((item) => (
           <Route
             key={item.path}
