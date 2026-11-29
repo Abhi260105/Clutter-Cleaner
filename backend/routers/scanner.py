@@ -21,11 +21,11 @@ SKIP_DIRECTORIES = {
     ".venv", "venv", "__pycache__", ".smart-clutter-quarantine",
 }
 CATEGORY_MAP = {
-    "images": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".heic"},
-    "videos": {".mp4", ".mkv", ".mov", ".avi", ".webm"},
-    "audio": {".mp3", ".wav", ".aac", ".flac", ".m4a"},
-    "documents": {".pdf", ".doc", ".docx", ".txt", ".rtf", ".xls", ".xlsx", ".ppt", ".pptx"},
-    "archives": {".zip", ".rar", ".7z", ".tar", ".gz"},
+    "images": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".heic", ".tif", ".tiff", ".avif", ".raw", ".cr2", ".nef"},
+    "videos": {".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpeg", ".mpg", ".3gp", ".ts", ".mts", ".m2ts", ".flv", ".vob"},
+    "audio": {".mp3", ".wav", ".aac", ".flac", ".m4a", ".ogg", ".opus", ".wma", ".aiff", ".alac"},
+    "documents": {".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".md", ".epub"},
+    "archives": {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".iso"},
     "applications": {".exe", ".msi", ".apk", ".dmg", ".deb"},
 }
 

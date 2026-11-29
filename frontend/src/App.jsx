@@ -5,13 +5,16 @@ import Scanner from './pages/Scanner.jsx';
 import FeaturePage from './pages/FeaturePage.jsx';
 import ModulePlaceholder from './pages/ModulePlaceholder.jsx';
 import Quarantine from './pages/Quarantine.jsx';
+import Analytics from './pages/Analytics.jsx';
+import AIPage from './pages/AIPage.jsx';
 import { ALL_ITEMS } from './navigation.js';
 
 // Only these routes have feature-discovery APIs in the current backend.
 const FEATURE_PATHS = new Set(['/duplicates', '/large-files', '/downloads', '/similar', '/cleanup']);
+const IMPLEMENTED_PATHS = new Set(['/analytics', '/ai']);
 const FEATURE_ITEMS = ALL_ITEMS.filter((item) => FEATURE_PATHS.has(item.path));
 const OTHER_ITEMS = ALL_ITEMS.filter(
-  (item) => item.path !== '/' && item.path !== '/scanner' && !FEATURE_PATHS.has(item.path)
+  (item) => item.path !== '/' && item.path !== '/scanner' && !FEATURE_PATHS.has(item.path) && !IMPLEMENTED_PATHS.has(item.path)
 );
 
 export default function App() {
@@ -21,6 +24,8 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="scanner" element={<Scanner />} />
         <Route path="quarantine" element={<Quarantine />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="ai" element={<AIPage />} />
         {FEATURE_ITEMS.map((item) => (
           <Route
             key={item.path}

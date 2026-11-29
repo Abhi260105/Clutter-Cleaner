@@ -137,6 +137,7 @@ export default function Scanner() {
                   <th className="p-3">File</th>
                   <th className="p-3">Category</th>
                   <th className="p-3">Size</th>
+                  <th className="p-3">Type</th>
                   <th className="p-3">Flags</th>
                 </tr>
               </thead>
@@ -149,6 +150,7 @@ export default function Scanner() {
                     </td>
                     <td className="p-3 capitalize">{file.category}</td>
                     <td className="whitespace-nowrap p-3">{formatBytes(file.size)}</td>
+                    <td className="p-3 capitalize">{file.extension || file.category || 'other'}</td>
                     <td className="p-3">
                       {[file.is_large && 'Large', file.is_old_download && 'Old download', file.is_temp && 'Temporary'].filter(Boolean).join(', ') || '—'}
                     </td>
