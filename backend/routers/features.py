@@ -43,14 +43,14 @@ def discover_files(kind: str, db: Session = Depends(get_db)):
     q = select(ScannedFile).where(ScannedFile.scan_id == scan.id)
     if kind == "large":
         q = q.where(ScannedFile.is_large.is_(True)).order_by(ScannedFile.size.desc())
-    elif kind in {"old", "old_downloads", "downloads"}:
-        # These flags are set by the scanner using the configured age threshold.
+    elif kind in {"old", "old_files", "old_downloads", "downloads"}:
+        # The scanner flags old files anywhere inside the selected folder tree.
         q = q.where(ScannedFile.is_old_download.is_(True)).order_by(ScannedFile.modified_at.asc())
     elif kind in {"temporary", "temp", "temporary_files"}:
         q = q.where(ScannedFile.is_temp.is_(True)).order_by(ScannedFile.size.desc())
     elif kind == "cleanup":
         q = q.where((ScannedFile.is_temp.is_(True)) | (ScannedFile.is_old_download.is_(True)) | (ScannedFile.is_large.is_(True))).order_by(ScannedFile.size.desc())
-    elif kind in {"images", "videos", "audio", "documents", "archives", "applications", "other"}:
+    elif kind in {"images", "videos", "audio", "pdfs", "documents", "archives", "applications", "other"}:
         q = q.where(ScannedFile.category == kind).order_by(ScannedFile.size.desc())
     elif kind == "similar":
         q = q.order_by(ScannedFile.name.asc())
@@ -63,6 +63,27 @@ def discover_files(kind: str, db: Session = Depends(get_db)):
             groups[Path(f.name).stem.lower()].append(f)
         rows = [f for group in groups.values() if len(group) > 1 for f in group]
     return {"scan_id": scan.id, "count": len(rows), "files": [file_json(f) for f in rows]}
+
+
+@router.get("/pdfs/{file_id}/text")
+def extract_pdf_text(file_id: int, db: Session = Depends(get_db)):
+    """Extract text from a scanned PDF on demand; scanned-image OCR is not included."""
+    f = db.get(ScannedFile, file_id)
+    if not f or f.category != "pdfs":
+        raise HTTPException(404, "Scanned PDF not found")
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise HTTPException(503, "Install pypdf to extract PDF text") from exc
+    try:
+        reader = PdfReader(f.path)
+        pages = []
+        for index, page in enumerate(reader.pages[:200]):
+            pages.append({"page": index + 1, "text": (page.extract_text() or "")[:20000]})
+        return {"file_id": f.id, "name": f.name, "page_count": len(reader.pages), "pages": pages,
+                "note": "Text extraction does not perform OCR on image-only/scanned pages."}
+    except Exception as exc:
+        raise HTTPException(422, f"Could not read PDF: {type(exc).__name__}") from exc
 
 
 @router.post("/duplicates/analyze")
@@ -268,7 +289,11 @@ def move_file_to_recycle_bin(payload: RecycleBinAction, db: Session = Depends(ge
     try:
         resolved = source.resolve(strict=True)
         roots = [Path(root).resolve(strict=True) for root in (scan.root_paths or [])]
-        if not any(os.path.commonpath([str(root), str(resolved)]) == str(root) for root in roots):
+        try:
+            is_inside = any(os.path.commonpath([str(root), str(resolved)]) == str(root) for root in roots)
+        except ValueError:
+            is_inside = False
+        if not is_inside:
             raise HTTPException(status_code=400, detail="File is outside the scanned folder")
         if not resolved.is_file():
             raise HTTPException(status_code=400, detail="Path is not a regular file")

@@ -13,8 +13,8 @@ from models import Scan, ScannedFile, StorageReport, UserSetting
 
 router = APIRouter(prefix="/api/scans", tags=["scanner"])
 MB = 1024 ** 2
-LARGE_FILE_BYTES = 500 * MB
-OLD_DAYS = 90
+LARGE_FILE_BYTES = 100 * MB
+OLD_DAYS = 30
 TEMP_EXTENSIONS = {".tmp", ".temp", ".log", ".cache", ".bak"}
 SKIP_DIRECTORIES = {
     "$recycle.bin", "system volume information", "node_modules", ".git",
@@ -24,7 +24,8 @@ CATEGORY_MAP = {
     "images": {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".heic", ".tif", ".tiff", ".avif", ".raw", ".cr2", ".nef"},
     "videos": {".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v", ".wmv", ".mpeg", ".mpg", ".3gp", ".ts", ".mts", ".m2ts", ".flv", ".vob"},
     "audio": {".mp3", ".wav", ".aac", ".flac", ".m4a", ".ogg", ".opus", ".wma", ".aiff", ".alac"},
-    "documents": {".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".md", ".epub"},
+    "pdfs": {".pdf"},
+    "documents": {".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".ppt", ".pptx", ".csv", ".md", ".epub"},
     "archives": {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".iso"},
     "applications": {".exe", ".msi", ".apk", ".dmg", ".deb"},
 }
@@ -80,8 +81,8 @@ def start_scan(payload: ScanRequest, db: Session = Depends(get_db)):
     db.refresh(scan)
 
     saved_settings = {row.key: row.value for row in db.query(UserSetting).all()}
-    large_threshold_mb = int(saved_settings.get("large_file_threshold_mb", 500))
-    old_days = int(saved_settings.get("old_download_days", OLD_DAYS))
+    large_threshold_mb = max(1, int(saved_settings.get("large_file_threshold_mb", 100)))
+    old_days = max(1, int(saved_settings.get("old_download_days", OLD_DAYS)))
     cutoff = datetime.now() - timedelta(days=old_days)
     total_size = total_files = large_count = old_count = temp_count = errors = 0
     by_type, by_folder, batch = {}, {}, []
@@ -109,8 +110,8 @@ def start_scan(payload: ScanRequest, db: Session = Depends(get_db)):
                     modified = datetime.fromtimestamp(stat.st_mtime)
                     size = int(stat.st_size)
                     extension = path.suffix.lower()[:32]
-                    is_download = any(part.lower() == "downloads" for part in path.parts)
-                    is_old = is_download and modified < cutoff
+                    # Old-file detection applies to every file in the selected tree, not only Downloads.
+                    is_old = modified < cutoff
                     is_temp = extension in TEMP_EXTENSIONS or filename.startswith("~$")
                     is_large = size >= max(1, large_threshold_mb) * MB
                     category = category_for(extension)
@@ -191,6 +192,7 @@ def start_scan(payload: ScanRequest, db: Session = Depends(get_db)):
         "total_files": total_files,
         "total_size": total_size,
         "large_files": large_count,
+        "old_files": old_count,
         "old_downloads": old_count,
         "temporary_files": temp_count,
         "error_count": errors,
