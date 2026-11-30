@@ -7,6 +7,8 @@ import ModulePlaceholder from './pages/ModulePlaceholder.jsx';
 import Quarantine from './pages/Quarantine.jsx';
 import Analytics from './pages/Analytics.jsx';
 import AIPage from './pages/AIPage.jsx';
+import History from './pages/History.jsx';
+import SettingsPage from './pages/Settings.jsx';
 import { ALL_ITEMS } from './navigation.js';
 
 // Only these routes have feature-discovery APIs in the current backend.
@@ -26,6 +28,8 @@ export default function App() {
         <Route path="quarantine" element={<Quarantine />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="ai" element={<AIPage />} />
+        <Route path="history" element={<History />} />
+        <Route path="settings" element={<SettingsPage />} />
         {FEATURE_ITEMS.map((item) => (
           <Route
             key={item.path}

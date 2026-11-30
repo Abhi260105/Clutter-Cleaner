@@ -141,6 +141,8 @@ export const api = {
   restoreQuarantine: (id) =>
     request(`/api/features/quarantine/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
   getHistory: () => request('/api/features/history'),
+  getSettings: () => request('/api/features/settings'),
+  updateSettings: (settings) => request('/api/features/settings', { method: 'PUT', body: JSON.stringify(settings) }),
   getAnalytics: () => request('/api/features/analytics'),
   aiAnalyze: (question) => request('/api/features/ai/analyze', { method: 'POST', body: JSON.stringify({ question }) }),
 };
